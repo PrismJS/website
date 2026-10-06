@@ -246,10 +246,7 @@ function update (updatedCategory, updatedId) {
 
 						if (info.enabled) {
 							if (!file.contentsPromise) {
-								// FIXME: Remove “v2” when Prism v2 is released
-								file.contentsPromise = getFileContents(
-									"https://v2.dev.prismjs.com/dist/" + path,
-								);
+								file.contentsPromise = getFileContents("/" + path);
 							}
 
 							total[type] += size;
@@ -356,7 +353,7 @@ async function generateCode () {
 	error.style.display = "";
 
 	let res = await buildCode(promises);
-	let version = await getVersion();
+	let version = form.dataset.version;
 
 	let code = res.code;
 	let errors = res.errors;
@@ -476,13 +473,4 @@ function buildCode (promises) {
 	};
 
 	return new Promise(f);
-}
-
-/**
- * @returns {Promise<string>}
- */
-async function getVersion () {
-	// FIXME: Drop “v2” from the host when Prism v2 is released
-	let packageJSON = await getFileContents("https://v2.dev.prismjs.com/package.json");
-	return JSON.parse(packageJSON).version;
 }
