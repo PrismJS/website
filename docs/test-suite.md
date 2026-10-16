@@ -39,7 +39,7 @@ You can add new tests by creating a new test case file (with the `.test` file ex
 
 All tests are sorted into directories in the `tests/languages` directory. Each directory name encodes, which language you are currently testing.
 
-**All language names must match the names from the definition in `components.json`.**
+**All language names must match the names from the definition in `src/components.json`.**
 
 ### Example 1: testing a language in isolation (default use case)
 

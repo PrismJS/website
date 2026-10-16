@@ -381,9 +381,9 @@ Prism also provides some useful function for creating and modifying language def
 
 ## The rest property
 
-The `rest` property in language definitions is special. Prism expects this property to be another language definition instead of a token. The tokens of the grammar in the `rest` property will be appended to the end of the language definition with the `rest` property. It can be thought of as a built-in object spread operator.
+The `$rest` property in language definitions is special. Prism expects this property to be another language definition instead of a token. The tokens of the grammar in the `$rest` property will be appended to the end of the language definition with the `$rest` property. It can be thought of as a built-in object spread operator.
 
-This is useful for referring to tokens defined elsewhere. However, the `rest` property should be used sparingly. When referencing another language, it is typically better to encapsulate the text of the language into a token and use [the `inside` property](#object-notation-inside) instead.
+This is useful for referring to tokens defined elsewhere. However, the `$rest` property should be used sparingly. When referencing another language, it is typically better to encapsulate the text of the language into a token and use [the `inside` property](#object-notation-inside) instead.
 
 </section>
 
@@ -399,7 +399,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    
    In this example, we choose `foo-bar` as the id of the new language. The language id has to be unique and should work well with the `language-xxxx` CSS class name Prism uses to refer to language definitions. Your language id should ideally match the regular expression `/^[a-z][a-z\d]*(?:-[a-z][a-z\d]*)*$/`.
    
-2. Edit [`components.json`](https://github.com/PrismJS/prism/blob/master/components.json) to register the new language by adding it to the `languages` object. (Please note that all language entries are sorted alphabetically by title.)  
+2. Edit [`components.json`](https://github.com/PrismJS/prism/blob/HEAD/src/components.json) to register the new language by adding it to the `languages` object. (Please note that all language entries are sorted alphabetically by title.)  
    Our new entry for this example will look like this:
    
    ```json
@@ -473,7 +473,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    
    Create a folder `tests/languages/foo-bar/`. This is where your test files will live. The test format and how to run tests is described [here](/test-suite/).
    
-   You should add a test for every major feature of your language. Test files should test the common case and certain edge cases (if any). Good examples are [the tests of the JavaScript language](https://github.com/PrismJS/prism/tree/master/tests/languages/javascript).
+   You should add a test for every major feature of your language. Test files should test the common case and certain edge cases (if any). Good examples are [the tests of the JavaScript language](https://github.com/PrismJS/prism/tree/HEAD/tests/languages/javascript).
    
    You can use this template for new `.test` files:
    
@@ -499,7 +499,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
       
    3. Once you **carefully checked** that the test case is handled correctly (i.e. by using the test page), run the following command:
       
-      `npm run test:languages -- --language=foo-bar --accept`{ .language-bash }
+      `npm run test:languages -- --language=foo-bar --update`{ .language-bash }
       
       This command will take the token stream your language definition currently produces and inserted into the test file. The empty space between the two lines separating the code and the description of test case will be replaced with a [simplified version of the token stream](/test-suite/#explaining-the-simplified-token-stream).
       
@@ -530,7 +530,7 @@ Languages and plugins can depend on each other, so Prism has its own dependency 
 
 ## Declaring dependencies
 
-You declare a dependency by adding a property to the entry of your language or plugin in the [`components.json`](https://github.com/PrismJS/prism/blob/master/components.json) file. The name of the property will be dependency kind and its value will be the component id of the dependee. If multiple languages or plugins are depended upon then you can also declare an array of component ids.
+You declare a dependency by adding a property to the entry of your language or plugin in the [`components.json`](https://github.com/PrismJS/prism/blob/HEAD/src/components.json) file. The name of the property will be dependency kind and its value will be the component id of the dependee. If multiple languages or plugins are depended upon then you can also declare an array of component ids.
 
 In the following example, we will use the `require` dependency kind to declare that a fictional language Foo depends on the JavaScript language and that another fictional language Bar depends on both JavaScript and CSS.
 
