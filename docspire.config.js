@@ -78,8 +78,11 @@ export default {
 					{ filter: ["*/*.js", "*/*.css"] },
 				);
 
-				// The examples page shows the core's source
-				config.addPassthroughCopy({ ".prism/src/core/prism.js": "src/core/prism.js" });
+				// The examples page shows the core's source, and the extending page a language's
+				config.addPassthroughCopy({
+					".prism/src/core/prism.js": "src/core/prism.js",
+					".prism/src/languages/json.js": "src/languages/json.js",
+				});
 
 				config.addFilter("pretty_size", pretty_size);
 				config.addFilter("parse_resources", parse_resources);

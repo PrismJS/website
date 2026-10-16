@@ -13,28 +13,37 @@ resources:
 
 Every language is defined as a set of tokens, which are expressed as [regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions). For example, this is the language definition for JSON:
 
-<pre data-src="/languages/json.js"></pre>
+<pre data-src="/src/languages/json.js"></pre>
 
-At its core, a language definition is just a JavaScript object, and a token is just an entry of the language definition. The simplest language definition is an empty object:
+A language definition is an ES module whose default export is an object. Its `id` property is the id of the language, and its `grammar` property holds the tokens. The grammar is just a JavaScript object, and a token is just an entry of the grammar. The simplest language definition has an empty grammar:
 
 ```js
-Prism.languages['some-language'] = { };
+export default {
+	id: 'some-language',
+	grammar: {},
+};
 ```
 
-Unfortunately, an empty language definition isn't very useful, so let's add a token. The simplest way to express a token is using a regular expression literal:
+Unfortunately, an empty grammar isn't very useful, so let's add a token. The simplest way to express a token is using a regular expression literal:
 
 ```js
-Prism.languages['some-language'] = {
-	'token-name': /regex/,
+export default {
+	id: 'some-language',
+	grammar: {
+		'token-name': /regex/,
+	},
 };
 ```
 
 Alternatively, an object literal can also be used. With this notation, the regular expression describing the token is the `pattern` property of the object:
 
 ```js
-Prism.languages['some-language'] = {
-	'token-name': {
-		pattern: /regex/
+export default {
+	id: 'some-language',
+	grammar: {
+		'token-name': {
+			pattern: /regex/
+		},
 	},
 };
 ```
@@ -43,12 +52,15 @@ So far, the functionality is exactly the same between the regex and object notat
 
 The name of a token can theoretically be any string that is also a valid CSS class, but there are [some guidelines to follow](#token-names). More on that later.
 
-Language definitions can have any number of tokens, but the name of each token must be unique:
+Grammars can have any number of tokens, but the name of each token must be unique:
 
 ```js
-Prism.languages['some-language'] = {
-	'token-1': /I love regexes!/,
-	'token-2': /regex/,
+export default {
+	id: 'some-language',
+	grammar: {
+		'token-1': /I love regexes!/,
+		'token-2': /regex/,
+	},
 };
 ```
 
@@ -57,12 +69,15 @@ Prism will match tokens against the input text one after the other, in order, an
 Lastly, in many languages, there are multiple different ways of declaring the same constructs (e.g. comments, strings, ...) and sometimes it is difficult or unpractical to match all of them with one single regular expression. To add multiple regular expressions for one token name, an array can be used:
 
 ```js
-Prism.languages['some-language'] = {
-	'token-name': [
-		/regex 1/,
-		/regex 2/,
-		{ pattern: /regex 3/ }
-	],
+export default {
+	id: 'some-language',
+	grammar: {
+		'token-name': [
+			/regex 1/,
+			/regex 2/,
+			{ pattern: /regex 3/ }
+		],
+	},
 };
 ```
 
@@ -85,12 +100,15 @@ Instead of using just plain regular expressions, Prism also supports an object n
 	For an example of this, check out how the C-like language definition finds `class-name`{ .language-none } tokens:
 
 	```
-	Prism.languages.clike = {
-		// ...
-		'class-name': {
-			pattern: /(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+)\w+/i,
-			lookbehind: true
-		}
+	export default {
+		id: 'clike',
+		grammar: {
+			// ...
+			'class-name': {
+				pattern: /(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+)\w+/i,
+				lookbehind: true
+			}
+		},
 	};
 	```
 
@@ -105,59 +123,67 @@ Instead of using just plain regular expressions, Prism also supports an object n
 	E.g. the token name `latex-equation`{ .language-none } is not supported by most themes, but it will be highlighted the same as a string in the following example:
 
 	```js
-	Prism.languages.latex = {
-		// ...
-		'latex-equation': {
-			pattern: /\$.*?\$/,
-			alias: 'string'
-		}
+	export default {
+		id: 'latex',
+		grammar: {
+			// ...
+			'latex-equation': {
+				pattern: /\$.*?\$/,
+				alias: 'string'
+			}
+		},
 	};
 	```
 
-`inside: Grammar` { id="object-notation-inside" }
+`inside: Grammar | string` { id="object-notation-inside" }
 
-: This option accepts another object literal, with tokens that are allowed to be nested in this token. All tokens in the `inside` grammar will be encapsulated by this token. This makes it easier to define certain languages.
+: This option accepts another object literal, with tokens that are allowed to be nested in this token, or the id of another language, like `'javascript'`{ .language-js }. All tokens in the `inside` grammar will be encapsulated by this token. This makes it easier to define certain languages.
 
 	For an example of nested tokens, check out the `url` token in the CSS language definition:
 
 	```
-	Prism.languages.css = {
-		// ...
-		'url': {
-			// e.g. url(https://example.com)
-			pattern: /\burl\(.*?\)/i,
-			inside: {
-				'function': /^url/i,
-				'punctuation': /^\(|\)$/
+	export default {
+		id: 'css',
+		grammar: {
+			// ...
+			'url': {
+				// e.g. url(https://example.com)
+				pattern: /\burl\(.*?\)/i,
+				inside: {
+					'function': /^url/i,
+					'punctuation': /^\(|\)$/
+				}
 			}
-		}
+		},
 	};
 	```
 
 	The `inside` option can also be used to create recursive languages. This is useful for languages where one token can contain arbitrary expressions, e.g. languages with a string interpolation syntax.
 
-	For example, here is how JavaScript implements template string interpolation:
+	For example, here is how JavaScript implements template string interpolation. The id of a language, here JavaScript itself, makes the grammar recursive:
 
 	```
-	Prism.languages.javascript = {
-		// ...
-		'template-string': {
-			pattern: /`(?:\\.|\$\{[^{}]*\}|(?!\$\{)[^\\`])*`/,
-			inside: {
-				'interpolation': {
-					pattern: /\$\{[^{}]*\}/,
-					inside: {
-						'punctuation': /^\$\{|\}$/,
-						'expression': {
-							pattern: /[\s\S]+/,
-							inside: null // see below
+	export default {
+		id: 'javascript',
+		grammar: {
+			// ...
+			'template-string': {
+				pattern: /`(?:\\.|\$\{[^{}]*\}|(?!\$\{)[^\\`])*`/,
+				inside: {
+					'interpolation': {
+						pattern: /\$\{[^{}]*\}/,
+						inside: {
+							'punctuation': /^\$\{|\}$/,
+							'expression': {
+								pattern: /[\s\S]+/,
+								inside: 'javascript'
+							}
 						}
 					}
 				}
 			}
-		}
+		},
 	};
-	Prism.languages.javascript['template-string'].inside['interpolation'].inside['expression'].inside = Prism.languages.javascript;
 	```
 
 	::: warning
@@ -187,10 +213,13 @@ Granular highlighting is a method of choosing token names to enable fine control
 Let's look at an example. Say we had a language that supported both decimal and binary literals for numbers, and we wanted to give binary number special highlighting. We might implement it like this:
 
 ```js
-Prism.languages['my-language'] = {
-	// ...
-	'number': /\b\d+(?:\.\d+)?\b/,
-	'binary-number': /\b0b[01]+\b/,
+export default {
+	id: 'my-language',
+	grammar: {
+		// ...
+		'number': /\b\d+(?:\.\d+)?\b/,
+		'binary-number': /\b0b[01]+\b/,
+	},
 };
 ```
 
@@ -199,12 +228,15 @@ But this has a problem. `binary-number`{ .language-none } is not a standard toke
 The solution to this problem is to use an _alias_:
 
 ```js
-Prism.languages['my-language'] = {
-	// ...
-	'number': /\b\d+(?:\.\d+)?\b/,
-	'binary-number': {
-		pattern: /\b0b[01]+\b/,
-		alias: 'number'
+export default {
+	id: 'my-language',
+	grammar: {
+		// ...
+		'number': /\b\d+(?:\.\d+)?\b/,
+		'binary-number': {
+			pattern: /\b0b[01]+\b/,
+			alias: 'number'
+		},
 	},
 };
 ```
@@ -298,9 +330,12 @@ Greedy matching is very similar to FCFS matching. All tokens are matched in orde
 Let's look at an example to see why greedy matching is useful and how it works _conceptually_. A very simplified version of JavaScript's comment and string syntax might be implemented like this:
 
 ```
-Prism.languages.javascript = {
-	'comment': /\/\/.*/,
-	'string': /'(?:\\.|[^\\\r\n])*'/
+export default {
+	id: 'javascript',
+	grammar: {
+		'comment': /\/\/.*/,
+		'string': /'(?:\\.|[^\\\r\n])*'/
+	},
 };
 ```
 
@@ -324,15 +359,18 @@ An obvious, but incorrect, fix might be to swap the order of `comment` and `stri
 This is **the problem greedy matching solves**. Let's make the tokens greedy and then see how this affects the result:
 
 ```
-Prism.languages.javascript = {
-	'comment': {
-		pattern: /\/\/.*/,
-		greedy: true
+export default {
+	id: 'javascript',
+	grammar: {
+		'comment': {
+			pattern: /\/\/.*/,
+			greedy: true
+		},
+		'string': {
+			pattern: /'(?:\\.|[^'\\\r\n])*'/,
+			greedy: true
+		}
 	},
-	'string': {
-		pattern: /'(?:\\.|[^'\\\r\n])*'/,
-		greedy: true
-	}
 };
 ```
 
@@ -341,8 +379,11 @@ While the actual greedy matching algorithm is quite complex and littered with su
 This means that the greedy comment and string tokens will behave like the following language definition, but the combined token will result in the correct token names of the original greedy tokens:
 
 ```
-Prism.languages.javascript = {
-	'comment-or-string': /\/\/.*|'(?:\\.|[^'\\\r\n])*'/
+export default {
+	id: 'javascript',
+	grammar: {
+		'comment-or-string': /\/\/.*|'(?:\\.|[^'\\\r\n])*'/
+	},
 };
 ```
 
@@ -377,9 +418,11 @@ When deciding whether a token should be greedy, use the following guide lines:
 
 ## Helper functions
 
-Prism also provides some useful function for creating and modifying language definitions. [`insertBefore`](/api/functions/util_insert.insertBefore.html) can be used to modify existing languages definitions. [`extend`](/api/functions/util_extend.extend.html) is useful for when your language is very similar to another existing language.
+Prism also provides some useful functions for creating and modifying language definitions, which language definitions in Prism import from `util/language-util.js`.
 
-## The rest property
+[`insertBefore`](/api/functions/util_insert.insertBefore.html) can be used to modify existing languages definitions. [`extend`](/api/functions/util_extend.extend.html) is useful for when your language is very similar to another existing language.
+
+## The `$rest` property
 
 The `$rest` property in language definitions is special. Prism expects this property to be another language definition instead of a token. The tokens of the grammar in the `$rest` property will be appended to the end of the language definition with the `$rest` property. It can be thought of as a built-in object spread operator.
 
@@ -395,7 +438,16 @@ This section will explain the usual workflow of creating a new language definiti
 
 As an example, we will create the language definition of the fictional _Foo's Binary, Artistic Robots™_ language or just Foo Bar for short.
 
-1. Create a new file `components/prism-foo-bar.js`.
+1. Create a new file `src/languages/foo-bar.js` with the language definition:
+   
+   ```js
+   export default {
+   	id: 'foo-bar',
+   	grammar: {
+   		// ...
+   	},
+   };
+   ```
    
    In this example, we choose `foo-bar` as the id of the new language. The language id has to be unique and should work well with the `language-xxxx` CSS class name Prism uses to refer to language definitions. Your language id should ideally match the regular expression `/^[a-z][a-z\d]*(?:-[a-z][a-z\d]*)*$/`.
    
@@ -409,7 +461,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    }
    ```
    
-   If your language definition depends any other languages, you have to specify this here as well by adding a `"require"`{ .language-js } property. E.g. `"require": "clike"`{ .language-js }, or `"require": ["markup", "css"]`{ .language-js }. For more information on dependencies read the [declaring dependencies](#declaring-dependencies) section.
+   If your language definition depends on any other languages, you have to declare this in the language definition itself, not in `components.json`. For more information on dependencies read the [declaring dependencies](#declaring-dependencies) section.
    
    ::: note
    Any changes made to `components.json` require a rebuild (see step 3).
@@ -420,7 +472,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    This will make your language available to the [test page](/test/), or more precise: your local version of it. You can open your local `test.html` page in any browser, select your language, and see how your language definition highlights any code you input.
    
    ::: note
-   You have to reload the test page to apply changes made to `prism-foo-bar.js` but you don't have to rebuild Prism itself. However, if you change `components.json` (e.g. because you added a dependency) then these changes will not show up on the test page until you rebuild Prism.
+   You have to reload the test page to apply changes made to `foo-bar.js` but you don't have to rebuild Prism itself. However, if you change `components.json` (e.g. because you added a dependency) then these changes will not show up on the test page until you rebuild Prism.
    :::
    
 4. Write the language definition.
@@ -433,41 +485,37 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    
    In this example, we will register the alias `foo` for `foo-bar` because Foo Bar code is stored in `.foo` files.
    
-   To add the alias, we add this line at the end of `prism-foo-bar.js`:
+   To add the alias, we add the `alias` property to the language definition:
    
    ```js
-   Prism.languages.foo = Prism.languages['foo-bar'];
-   ```
-   
-   Aliases also have to be registered in `components.json` by adding the `alias` property to the language entry. In this example, the updated entry will look like this:
-   
-   ```json
-   "foo-bar": {
-   	"title": "Foo Bar",
-   	"alias": "foo",
-   	"owner": "Your GitHub name"
-   }
+   export default {
+   	id: 'foo-bar',
+   	alias: 'foo',
+   	grammar: {
+   		// ...
+   	},
+   };
    ```
    
    ::: note
    `alias` can also be a string array if you need to register multiple aliases.
    :::
    
-   Using `aliasTitles`, it's also possible to give aliases specific titles. In this example, this won't be necessary but a good example as to where this is useful is the markup language:
+   Using `aliasTitles` in the language's entry in `components.json`, it's also possible to give aliases specific titles. In this example, this won't be necessary but a good example as to where this is useful is the markup language:
    
    ```json
    "markup": {
    	"title": "Markup",
-   	"alias": ["html", "xml", "svg", "mathml"],
    	"aliasTitles": {
    		"html": "HTML",
-   		"xml": "XML",
    		"svg": "SVG",
    		"mathml": "MathML"
    	},
    	"option": "default"
    }
    ```
+   
+   Every alias in `aliasTitles` has to be registered in the language definition's `alias` property.
    
 6. Adding tests.
    
@@ -509,7 +557,7 @@ As an example, we will create the language definition of the fictional _Foo's Bi
    { .indent }
 7. Add an example page.
    
-   Create a new file `examples/prism-foo-bar.html`. This will be the template containing the example markup. Just look at other examples to see how these files are structured.  
+   Create a new file `examples/foo-bar.html` in the website repository. This will be the template containing the example markup. Just look at other examples to see how these files are structured.  
    We don't have any rules as to what counts as an example, so a single _Full example_ section where you present the highlighting of the major features of the language is enough.
    
 8. Run `npm test`{ .language-bash } to check that _all_ tests pass, not just your language tests.  
@@ -530,66 +578,51 @@ Languages and plugins can depend on each other, so Prism has its own dependency 
 
 ## Declaring dependencies
 
-You declare a dependency by adding a property to the entry of your language or plugin in the [`components.json`](https://github.com/PrismJS/prism/blob/HEAD/src/components.json) file. The name of the property will be dependency kind and its value will be the component id of the dependee. If multiple languages or plugins are depended upon then you can also declare an array of component ids.
+You declare a dependency by adding a property to the language definition of your language or plugin. The name of the property is the dependency kind. The value of `require` is the imported definition of the dependee, or an array of them. The value of `optional` is the id of the dependee, or an array of ids.
 
 In the following example, we will use the `require` dependency kind to declare that a fictional language Foo depends on the JavaScript language and that another fictional language Bar depends on both JavaScript and CSS.
 
-```{ .language-json data-line="8,12" }
-{
-	"languages": {
-		"javascript": { "title": "JavaScript" },
-		"css": { "title": "CSS" },
-		...,
-		"foo": {
-			"title": "Foo",
-			"require": "javascript"
-		},
-		"bar": {
-			"title": "Bar",
-			"require": ["css", "javascript"]
-		}
-	}
-}
+```js
+// foo.js
+import javascript from './javascript.js';
+
+export default {
+	id: 'foo',
+	require: javascript,
+	grammar: {
+		// ...
+	},
+};
+```
+
+```js
+// bar.js
+import css from './css.js';
+import javascript from './javascript.js';
+
+export default {
+	id: 'bar',
+	require: [css, javascript],
+	grammar: {
+		// ...
+	},
+};
 ```
 
 ### Dependency kinds
 
-There are 3 kinds of dependencies:
+There are 2 kinds of dependencies:
 
 `require`
 
 : Prism will ensure that all dependees are loaded before the depender.  
-	You are **not** allowed to modify the dependees unless they are also declared as `modify`.
-
-	This kind of dependency is most useful if you e.g. extend another language or dependee as an embedded language (e.g. like PHP is embedded in HTML).
+	This kind of dependency is most useful if your grammar builds on the grammar of another language, e.g. by passing its id to the `extend` function that the `grammar` function receives.
 
 `optional`
 
 : Prism will ensure that an optional dependee is loaded before the depender if the dependee is loaded. Unlike `require` dependencies which also guarantee that the dependees are loaded, `optional` dependencies only guarantee the order of loaded components.  
-	You are **not** allowed to modify the dependees. If you need to modify the optional dependee, declare it as `modify` instead.
-
 	This kind of dependency is useful if you have embedded languages but you want to give the users a choice as to whether they want to include the embedded language. By using `optional` dependencies, users can better control the bundle size of Prism by only including the languages they need.  
 	E.g. HTTP can highlight JSON and XML payloads but it doesn't force the user to include these languages.
-
-`modify`
-
-: This is an `optional` dependency which also declares that the depender might modify the dependees.
-
-	This kind of dependency is useful if your language modifies another language (e.g. by adding tokens).  
-	E.g. CSS Extras adds new tokens to the CSS language.
-
-To summarize the properties of the different dependency kinds:
-
-|            | Non-optional | Optional   |
-| ---------- | ------------ | ---------- |
-| Read only  | `require`    | `optional` |
-| Modifiable |              | `modify`   |
-
-{ .stylish }
-
-::: note
-You can declare a component as both `require` and `modify`.
-:::
 
 ## Resolving dependencies
 
