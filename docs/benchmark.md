@@ -12,7 +12,7 @@ npm run benchmark
 
 By default, the benchmark will be run for the current local version of your repository (the one which is currently checkout) and the [PrismJS default branch](https://github.com/PrismJS/prism/tree/HEAD).
 
-All `options` in `benchmark/config.json` can be changed by either directly editing the file or by passing arguments to the run command. I.e. you can overwrite the default `maxTime` value with 10s by running the following command:
+All `options` in `benchmark/config.js` can be changed by either directly editing the file or by passing arguments to the run command. I.e. you can overwrite the default `maxTime` value with 10s by running the following command:
 
 ```bash
 npm run benchmark -- --maxTime=10
@@ -34,10 +34,10 @@ npm run benchmark -- --language=javascript,markup
 
 Remotes all you to compare different branches from different repos or the same repo. Repos can be the PrismJS repo or any your fork.
 
-All remotes are specified under the `remotes` section in `benchmark/config.json`. To add a new remote, add an object with the `repo` and `branch` properties to the array.
+All remotes are specified under the `remotes` section in `benchmark/config.js`. To add a new remote, add an object with the `repo` and `branch` properties to the array.
 
 ::: note
-If the branch property is not specified, the `master` branch will be used.
+If the branch property is not specified, the `main` branch will be used.
 :::
 
 Example:
@@ -58,7 +58,7 @@ To remove a remote, simply remove (delete or comment out) its entry in the `remo
 
 A case is a collection of files where each file will be benchmarked with all candidates (local + remotes) and a specific language.
 
-The language of a case is determined by its key in the `cases` object in `benchmark/config.json` where the key has to have the same format as the directory names in `tests/languages/`. Example:
+The language of a case is determined by its key in the `cases` object in `benchmark/config.js` where the key has to have the same format as the directory names in `tests/languages/`. Example:
 
 ```javascript
 cases: {
@@ -115,19 +115,19 @@ json
 
   components.json (25 kB)
   | local                         5.45ms ± 13% 138smp
-  | PrismJS@master                4.92ms ±  2% 145smp
+  | PrismJS@main                4.92ms ±  2% 145smp
   | RunDevelopment@greedy-fix     5.62ms ±  4% 128smp
   package-lock.json (189 kB)
   | local                       117.75ms ± 27% 27smp
-  | PrismJS@master              121.40ms ± 32% 29smp
+  | PrismJS@main              121.40ms ± 32% 29smp
   | RunDevelopment@greedy-fix   190.79ms ± 41% 20smp
 ```
 
 A case starts with its key (here `json`) and is followed by all of its files (here `components.json` and `package-lock.json`). Under each file, the results for local and all remotes are shown. To explain the meaning of the values, let's pick a single line:
 
-`PrismJS@master 121.40ms ± 32% 29smp`{ .language-none }
+`PrismJS@main 121.40ms ± 32% 29smp`{ .language-none }
 
-First comes the name of the remote (here PrismJS@master) followed by the mean of all samples, the relative margin of error, and the number of samples.
+First comes the name of the remote (here PrismJS@main) followed by the mean of all samples, the relative margin of error, and the number of samples.
 
 The last part of the output is a small summary of all cases which simply counts how many times a candidate has been the best or worst for a file.
 
@@ -135,7 +135,7 @@ The last part of the output is a small summary of all cases which simply counts 
 summary
                              best  worst
   local                         1      1
-  PrismJS@master                0      1
+  PrismJS@main                0      1
   RunDevelopment@greedy-fix     1      0
 ```
 
