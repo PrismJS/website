@@ -42,19 +42,21 @@ LDY #%01011000
 JSL $C0FFEE
 </code></pre>
 
-<h2>Full example:</h2>
+<h2>Full example</h2>
 <pre><code>
 ; calculate all 16 bit Fibonacci numbers
+; requires to be set to native mode, not 65c02 emulation mode
 
 BUFFER = $1000
 
 fibonacci:
+   php
    rep   #$30
    clc
    cld
-   lda   #1
-   sta   BUFFER+2
-   dec   a
+   ldx   #1
+   stx   BUFFER+2
+   dex
    stz   BUFFER
 @loop:
    lda   BUFFER,x
@@ -69,5 +71,6 @@ fibonacci:
    dex
    bne   @loop
 @done:
+   plp
    rts
 </code></pre>
