@@ -20,8 +20,8 @@ from Companies where Fax != null and Address.Region = null</code></pre>
 <h2>Queries and clauses</h2>
 <pre><code>from Orders as o
 where o.ShipTo.Country = "Brazil" and o.Freight > 50
-select o.OrderedAt, o.ShipTo.City, o.Freight
 order by o.Freight desc
+select o.OrderedAt, o.ShipTo.City, o.Freight
 limit 10</code></pre>
 
 <h2>Grouping</h2>
@@ -31,8 +31,8 @@ select Employee, Company, count() as Orders, sum(Freight) as TotalFreight</code>
 
 <h2>Load and include</h2>
 <pre><code>from Orders as o
+where o.ShipTo.Country = 'Germany'
 load o.Company as c
-where c.Address.Country = 'Germany'
 select o.OrderedAt, c.Name
 include o.Employee</code></pre>
 
