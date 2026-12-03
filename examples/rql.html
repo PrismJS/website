@@ -1,0 +1,74 @@
+<h2>Comments</h2>
+<pre><code>// Orders shipped to Brazil
+/* Block comments
+can span lines */
+from Orders where ShipTo.Country = "Brazil"</code></pre>
+
+<h2>Strings</h2>
+<pre><code>from Companies where Address.Country = "Germany"
+from Companies where Address.Country = 'Germany'
+from Companies where Name = 'Bon app\''
+from Companies where Name = "Alfreds \"Futterkiste\""</code></pre>
+
+<h2>Numbers, booleans and null</h2>
+<pre><code>from Orders where Freight > 0
+from Orders where Freight &lt;= 12.5 or Freight > 1000
+from Orders where Freight > -1
+from Products where Discontinued = true and UnitsInStock != 0
+from Companies where Fax != null and Address.Region = null</code></pre>
+
+<h2>Queries and clauses</h2>
+<pre><code>from Orders as o
+where o.ShipTo.Country = "Brazil" and o.Freight > 50
+select o.OrderedAt, o.ShipTo.City, o.Freight
+order by o.Freight desc
+limit 10</code></pre>
+
+<h2>Grouping</h2>
+<pre><code>from Orders
+group by Employee, Company
+select Employee, Company, count() as Orders, sum(Freight) as TotalFreight</code></pre>
+
+<h2>Load and include</h2>
+<pre><code>from Orders as o
+load o.Company as c
+where c.Address.Country = 'Germany'
+select o.OrderedAt, c.Name
+include o.Employee</code></pre>
+
+<h2>Index queries</h2>
+<pre><code>from index 'Orders/Totals'
+where Total > 500
+order by Total desc</code></pre>
+
+<h2>Parameters and operators</h2>
+<pre><code>from Orders
+where Company = $company and Freight between $min and $max
+   and ShipTo.City in ($city1, $city2)
+limit $skip, $take</code></pre>
+
+<h2>Order options</h2>
+<pre><code>from Orders
+order by Freight as double desc, Employee asc nulls last</code></pre>
+
+<h2>Functions</h2>
+<pre><code>from Products
+where search(Name, "chocolate") and boost(Discontinued = false, 2)
+   or startsWith(Name, 'Ch') and exists(Supplier)
+
+from Companies
+where spatial.within(
+    spatial.point(Address.Location.Latitude, Address.Location.Longitude),
+    spatial.circle(10, 47.6, -122.3)
+)</code></pre>
+
+<h2>Metadata and all documents</h2>
+<pre><code>from @all_docs
+where @metadata.@collection = 'Orders'
+select @metadata.@id</code></pre>
+
+<h2>Vector search</h2>
+<pre><code>from Categories
+where vector.search(embedding.text(Description), $query, 0.85)
+select Name, Description
+limit 5</code></pre>
