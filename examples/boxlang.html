@@ -1,0 +1,173 @@
+<h2>Comments</h2>
+<pre><code>// Single line comment
+/* Multi-line
+   comment */
+
+/**
+ * Doc comment
+ * @name The name to greet
+ */</code></pre>
+
+<h2>Variables, scopes and strings</h2>
+<pre><code>name = "BoxLang"
+var count = 42
+final pi = 3.14159
+variables.greeting = "Hello, #name#!"
+request.startedAt = now()
+println( "Escaped hash: ##" )
+println( 'Single quotes work too, #uCase( name )#' )
+println( "Say ""hi"" with doubled quotes" )</code></pre>
+
+<h2>Arrays, structs and sets</h2>
+<pre><code>languages = [ "BoxLang", "Java", "Kotlin" ]
+user = { name: "Luis", role: "admin", active: true }
+tags = set{ "jvm", "dynamic", "modern" }
+config = { ...user, role: "owner" }
+
+println( languages.len() )
+println( user.name )
+println( tags.contains( "jvm" ) )</code></pre>
+
+<h2>Destructuring and spread</h2>
+<pre><code>var { name, role } = user
+var [ first, second ] = languages
+
+function add( a, b, c ) {
+	return a + b + c
+}
+println( add( ...[ 1, 2, 3 ] ) )</code></pre>
+
+<h2>Control flow</h2>
+<pre><code>if ( count &gt; 10 &amp;&amp; user.active ) {
+	println( "Big and active" )
+} else if ( count == 0 ) {
+	println( "Empty" )
+} else {
+	println( "Small" )
+}
+
+for ( language in languages ) {
+	println( language )
+}
+
+for ( var i = 1; i &lt;= 3; i++ ) {
+	println( i )
+}
+
+switch ( user.role ) {
+	case "admin":
+		println( "Welcome back" )
+		break
+	default:
+		println( "Hello" )
+}
+
+while ( count &gt; 40 ) {
+	count--
+}</code></pre>
+
+<h2>Lambdas and closures</h2>
+<pre><code>doubled = [ 1, 2, 3 ].map( ( n ) -&gt; n * 2 )
+threshold = 2
+big = [ 1, 2, 3 ].filter( ( n ) =&gt; n &gt; threshold )
+total = [ 1, 2, 3 ].reduce( ( acc, n ) -&gt; acc + n, 0 )
+
+users = [
+	{ name: "Ana", age: 31 },
+	{ name: "Bo", age: 25 }
+]
+names = users
+	.sort( ( a, b ) -&gt; a.age - b.age )
+	.map( ( u ) -&gt; u.name )</code></pre>
+
+<h2>Functions</h2>
+<pre><code>/**
+ * Greets someone
+ */
+public string function greet( required string name, string greeting = "Hello" ) {
+	return "#greeting#, #name#!"
+}
+
+static function create() {
+	return new User( name = "Luis" )
+}
+
+println( greet( "World" ) )</code></pre>
+
+<h2>Classes, properties and annotations</h2>
+<pre><code>@Singleton
+class extends="BaseService" implements="IService" {
+
+	@Inject
+	property name="logger" inject="logbox:logger:{this}";
+
+	property name="id" type="numeric" default="0";
+	property string email;
+
+	@Cacheable
+	public User function findById( required numeric id ) {
+		return new User( id = arguments.id )
+	}
+
+	private void function log( required string message ) {
+		logger.info( message )
+	}
+
+}</code></pre>
+
+<h2>Error handling</h2>
+<pre><code>try {
+	result = riskyOperation()
+} catch ( DatabaseException e ) {
+	println( "Database failed: #e.message#" )
+} catch ( any e ) {
+	rethrow
+} finally {
+	println( "Always runs" )
+}
+
+throw( type = "CustomException", message = "Something broke" )</code></pre>
+
+<h2>Querying a database</h2>
+<pre><code>users = queryExecute(
+	"SELECT id, name, email
+	 FROM users
+	 WHERE active = :active AND role IN ( 'admin', 'owner' )
+	 ORDER BY name ASC
+	 LIMIT 10",
+	{ active: { value: true, sqltype: "bit" } },
+	{ datasource: "myDB", returnType: "array" }
+)
+
+for ( user in users ) {
+	println( "#user.name# (#user.email#)" )
+}</code></pre>
+
+<h2>Components</h2>
+<pre><code>bx:http url="https://api.example.com/users" method="GET" result="response" {
+	bx:httpparam type="header" name="Accept" value="application/json";
+}
+
+bx:thread name="worker" {
+	println( "Running in the background" )
+}
+
+bx:param name="url.page" default="1";</code></pre>
+
+<h2>Java interop</h2>
+<pre><code>import java.util.ArrayList
+import java.time.LocalDate
+
+list = new ArrayList()
+list.add( "BoxLang" )
+today = LocalDate.now()
+println( today.getYear() )
+
+Paths = createObject( "java", "java.nio.file.Paths" )</code></pre>
+
+<h2>Async</h2>
+<pre><code>future = asyncRun( () -&gt; {
+	sleep( 100 )
+	return "done"
+} )
+println( future.get() )</code></pre>
