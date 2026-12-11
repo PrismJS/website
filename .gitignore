@@ -3,12 +3,8 @@ node_modules
 Thumbs.db
 
 # Generated files
-*.html
-!examples/*.html
-api
-plugins
-components.json
-_redirects
+.prism
+_site
 
 # Cache
 .cache

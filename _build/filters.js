@@ -1,34 +1,3 @@
-import fs from "fs";
-import * as path from "path";
-
-export function relative (page) {
-	if (!page.url) {
-		return "";
-	}
-
-	let pagePath = page.url.replace(/[^/]+$/, "");
-	let ret = path.relative(pagePath, "/");
-
-	return ret || ".";
-}
-
-export function back_to_top (content) {
-	// Add “↑ Back to top” at the end of each `<section>`
-	return content.replace(
-		/<\/section>/g,
-		`<p><a href="#toc" class="back-to-top">↑ Back to top</a></p></section>`,
-	);
-}
-
-/**
- * Bytes of a built file, or 0 for a component that has no such file
- * @param {string} file - The path in Prism's dist, like "languages/css.js"
- */
-export function file_size (file) {
-	let url = new URL(`../node_modules/prismjs/dist/${file}`, import.meta.url);
-	return fs.statSync(url, { throwIfNoEntry: false })?.size ?? 0;
-}
-
 export function pretty_size (size) {
 	return Math.round((100 * size) / 1024) / 100 + "KB";
 }
@@ -36,8 +5,7 @@ export function pretty_size (size) {
 export function parse_resources (resources = []) {
 	let ret = [];
 
-	resources = Array.isArray(resources) ? resources : [resources];
-	for (let resource of resources) {
+	for (let resource of [resources].flat()) {
 		resource = resource.trim();
 		let url = resource;
 
@@ -53,7 +21,18 @@ export function parse_resources (resources = []) {
 		}
 
 		let extension = url.match(/\.([^.]+)$/)?.[1];
-		if (extension === "js" || extension === "mjs") {
+		if (url.startsWith("/languages/")) {
+			// A language module only exports its definition, so a plain <script src> registers nothing.
+			// Import it and add it to Prism's registry by hand
+			ret.push(
+				`<script type="module" ${attributes}>import Prism from "/assets/prism.js"; import language from "${url}"; Prism.languageRegistry.add(language);</script>`,
+			);
+		}
+		else if (url.startsWith("/plugins/") && extension === "js") {
+			// Plugins are ES modules that register themselves on import
+			ret.push(`<script type="module" src="${url}" ${attributes}></script>`);
+		}
+		else if (extension === "js") {
 			ret.push(`<script src="${url}" ${attributes}></script>`);
 		}
 		else if (extension === "css") {
