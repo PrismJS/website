@@ -1,3 +1,4 @@
+import fs from "fs";
 import * as path from "path";
 
 export function relative (page) {
@@ -14,6 +15,15 @@ export function relative (page) {
 export function back_to_top (content) {
 	// Add “↑ Back to top” at the end of each `<section>`
 	return content.replace(/<\/section>/g, `<p><a href="#toc" class="back-to-top">↑ Back to top</a></p></section>`);
+}
+
+/**
+ * Bytes of a built file, or 0 for a component that has no such file
+ * @param {string} file - The path in Prism's dist, like "languages/css.js"
+ */
+export function file_size (file) {
+	let url = new URL(`../node_modules/prismjs/dist/${file}`, import.meta.url);
+	return fs.statSync(url, { throwIfNoEntry: false })?.size ?? 0;
 }
 
 export function pretty_size (size) {

@@ -80,11 +80,11 @@ let json = {
 
 await fs.writeFile(path.join(destPath, "plugins.json"), JSON.stringify(json, null, "\t"));
 
-// --- Copying other files (components.json, file-sizes.json, etc.) ---
+// --- Copying components.json ---
 sourcePath = path.join(prismPath, "dist");
 destPath = path.resolve(__dirname, "..");
 
-let filenames = ["components.json", "file-sizes.json"];
+let filenames = ["components.json"];
 for (let file of filenames) {
 	console.log(`[postinstall] Copying ${file}...`);
 	try {
