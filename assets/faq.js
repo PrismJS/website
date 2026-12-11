@@ -44,7 +44,7 @@ function printTokens (grammar) {
 				inner(element, (prefix ? prefix + " > " : "") + ":rest:");
 			}
 			else {
-				for (let a = toArray(element), i = 0, token; (token = a[i++]); ) {
+				for (let a = toArray(element), i = 0, token; (token = a[i++]);) {
 					let line =
 						(prefix ? prefix + " > " : "") +
 						name +
