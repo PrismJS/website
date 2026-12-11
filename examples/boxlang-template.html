@@ -1,0 +1,102 @@
+<h2>Comments</h2>
+<pre><code>&lt;!--- BoxLang template comment ---&gt;
+&lt;!-- Regular HTML comment --&gt;</code></pre>
+
+<h2>Output and expressions</h2>
+<pre><code>&lt;bx:set name = "BoxLang" /&gt;
+&lt;bx:set items = [ "Fast", "Dynamic", "Modern" ] /&gt;
+
+&lt;bx:output&gt;
+	&lt;h1&gt;Hello, #name#!&lt;/h1&gt;
+	&lt;p&gt;Today is #dateFormat( now(), "long" )#&lt;/p&gt;
+	&lt;p&gt;Escaped hash: ##&lt;/p&gt;
+&lt;/bx:output&gt;</code></pre>
+
+<h2>Conditionals</h2>
+<pre><code>&lt;bx:if user.isAdmin&gt;
+	&lt;p&gt;Welcome back, admin&lt;/p&gt;
+&lt;bx:elseif user.isLoggedIn&gt;
+	&lt;p&gt;Hello again&lt;/p&gt;
+&lt;bx:else&gt;
+	&lt;a href="/login"&gt;Please sign in&lt;/a&gt;
+&lt;/bx:if&gt;</code></pre>
+
+<h2>Loops</h2>
+<pre><code>&lt;ul&gt;
+	&lt;bx:loop array="#items#" item="item" index="i"&gt;
+		&lt;bx:output&gt;&lt;li class="item-#i#"&gt;#item#&lt;/li&gt;&lt;/bx:output&gt;
+	&lt;/bx:loop&gt;
+&lt;/ul&gt;
+
+&lt;bx:loop from="1" to="3" index="n"&gt;
+	&lt;bx:output&gt;&lt;span&gt;#n#&lt;/span&gt;&lt;/bx:output&gt;
+&lt;/bx:loop&gt;</code></pre>
+
+<h2>Script blocks</h2>
+<pre><code>&lt;bx:script&gt;
+	users = [
+		{ name: "Ana", age: 31 },
+		{ name: "Bo", age: 25 }
+	]
+	adults = users.filter( ( u ) =&gt; u.age &gt; 18 )
+
+	function greet( required string name ) {
+		return "Hello, #name#!"
+	}
+&lt;/bx:script&gt;</code></pre>
+
+<h2>Queries</h2>
+<pre><code>&lt;bx:query name="users" datasource="myDB"&gt;
+	SELECT id, name, email
+	FROM users
+	WHERE active = &lt;bx:queryparam value="#url.active#" sqltype="bit" /&gt;
+	ORDER BY name
+&lt;/bx:query&gt;
+
+&lt;bx:output query="users"&gt;
+	&lt;tr&gt;
+		&lt;td&gt;#id#&lt;/td&gt;
+		&lt;td&gt;#name#&lt;/td&gt;
+		&lt;td&gt;#email#&lt;/td&gt;
+	&lt;/tr&gt;
+&lt;/bx:output&gt;</code></pre>
+
+<h2>Functions and components</h2>
+<pre><code>&lt;bx:function name="formatName" returntype="string"&gt;
+	&lt;bx:argument name="first" type="string" required="true" /&gt;
+	&lt;bx:argument name="last" type="string" default="" /&gt;
+	&lt;bx:return "#first# #last#" /&gt;
+&lt;/bx:function&gt;
+
+&lt;bx:include template="header.bxm" /&gt;
+&lt;bx:param name="url.page" default="1" /&gt;</code></pre>
+
+<h2>Embedded HTML, CSS and JavaScript</h2>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+	&lt;title&gt;&lt;bx:output&gt;#pageTitle#&lt;/bx:output&gt;&lt;/title&gt;
+	&lt;style&gt;
+		body { font-family: sans-serif; margin: 2rem; }
+		.card { padding: 1rem; border: 1px solid #ccc; }
+	&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+	&lt;div class="card"&gt;
+		&lt;bx:output&gt;&lt;h2&gt;#user.name#&lt;/h2&gt;&lt;/bx:output&gt;
+	&lt;/div&gt;
+	&lt;script&gt;
+		document.querySelector( ".card" ).addEventListener( "click", () =&gt; {
+			console.log( "clicked" )
+		} )
+	&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h2>Error handling</h2>
+<pre><code>&lt;bx:try&gt;
+	&lt;bx:set result = riskyOperation() /&gt;
+	&lt;bx:catch type="any"&gt;
+		&lt;bx:output&gt;&lt;p class="error"&gt;#bxcatch.message#&lt;/p&gt;&lt;/bx:output&gt;
+	&lt;/bx:catch&gt;
+&lt;/bx:try&gt;</code></pre>
