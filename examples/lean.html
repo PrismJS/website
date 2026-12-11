@@ -1,0 +1,78 @@
+<h2>Comments</h2>
+<pre><code>-- A line comment
+/- A block comment /- can nest -/ and spans lines -/
+/-! # Module docs
+Doc comments are Markdown. -/
+/-- A binary tree. -/</code></pre>
+
+<h2>Definitions and pattern matching</h2>
+<pre><code>inductive Tree (α : Type) where
+  | leaf : Tree α
+  | node : Tree α → α → Tree α → Tree α
+  deriving Repr
+
+def Tree.size {α : Type} : Tree α → Nat
+  | .leaf => 0
+  | .node l _ r => l.size + 1 + r.size
+
+def sum (xs : List Nat) : Nat :=
+  let rec go (acc : Nat) : List Nat → Nat
+    | [] => acc
+    | x :: xs => go (acc + x) xs
+  go 0 xs</code></pre>
+
+<h2>Structures, classes and instances</h2>
+<pre><code>structure Point where
+  x : Float := 0.0
+  y : Float := 0.0
+deriving Repr
+
+instance : Add Point := ⟨fun p q => ⟨p.x + q.x, p.y + q.y⟩⟩
+
+class MonadReader (ρ : outParam (Type u)) (m : Type u → Type v) :
+    Type (max (u + 1) v) where
+  read : m ρ</code></pre>
+
+<h2>Theorems and tactics</h2>
+<pre><code>@[simp] theorem Tree.size_leaf {α : Type} : (Tree.leaf : Tree α).size = 0 := rfl
+
+theorem add_comm' (a b : ℕ) : a + b = b + a := by
+  induction a generalizing b with
+  | zero => simp
+  | succ n ih => omega
+
+example : ∀ n : ℕ, ∃ m, m > n := fun n => ⟨n + 1, by omega⟩
+
+theorem geometric_series_sum (x : Int) (n : Nat) :
+    (x - 1) * ((List.range n).map (x ^ ·)).sum
+      = x ^ n - 1 := by
+  induction n &lt;;> grind [List.range_succ]</code></pre>
+
+<h2>Programs and IO</h2>
+<pre><code>def main : IO Unit := do
+  let stdin ← IO.getStdin
+  let stdout ← IO.getStdout
+
+  stdout.putStrLn "How would you like to be addressed?"
+  let input ← stdin.getLine
+  let name := input.dropEndWhile Char.isWhitespace
+
+  stdout.putStrLn s!"Hello, {name}!"</code></pre>
+
+<h2>Literals and commands</h2>
+<pre><code>#eval "Lean".length -- 4
+#check ``Nat.add
+#eval (0x_ff, 1_000_000, 6.02e23, 0b1010, 'λ', "tab\there", r#"raw "string""#)
+#eval ![1, 2, 3]</code></pre>
+
+<h2>Macros</h2>
+<pre><code>syntax qbind := ident "←" term
+
+macro_rules
+  | `(term|[$e | $qs,* ]) => do
+    let init ← `([$e])
+    qs.getElems.foldrM (β := Term) (init := init) fun
+      | `(qualifier|$x ← $e'), r =>
+        `(($e' : List _) |>.flatMap fun $x => $r)
+      | other, _ =>
+        Macro.throwErrorAt other "Unknown qualifier"</code></pre>
